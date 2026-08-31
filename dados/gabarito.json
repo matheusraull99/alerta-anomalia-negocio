@@ -1,0 +1,32 @@
+[
+  {
+    "nome": "gateway de pagamento fora do ar",
+    "tipo": "pico",
+    "inicio": "2025-10-08",
+    "fim": "2025-10-08"
+  },
+  {
+    "nome": "campanha de trafego pausada por engano",
+    "tipo": "sustentada",
+    "inicio": "2026-03-09",
+    "fim": "2026-03-11"
+  },
+  {
+    "nome": "post viral",
+    "tipo": "pico",
+    "inicio": "2026-05-19",
+    "fim": "2026-05-19"
+  },
+  {
+    "nome": "bug no checkout",
+    "tipo": "sustentada",
+    "inicio": "2026-08-11",
+    "fim": "2026-08-14"
+  },
+  {
+    "nome": "queda anormal no feriado da Independencia",
+    "tipo": "pico",
+    "inicio": "2026-09-07",
+    "fim": "2026-09-07"
+  }
+]
