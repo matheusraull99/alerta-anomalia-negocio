@@ -71,9 +71,9 @@ _LIFT_EVENTO = {
 }
 
 
-def gerar() -> list:
-    """Gera a série diária completa, sempre igual (seed fixa)."""
-    rng = random.Random(SEED)
+def gerar(seed: int = SEED) -> list:
+    """Gera a série diária completa, sempre igual para a mesma seed."""
+    rng = random.Random(seed)
     cal = Calendario()
     registros = []
     dia = INICIO

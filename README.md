@@ -67,7 +67,8 @@ direito de prever hoje:
 
 ```bash
 python demo.py                              # ponta a ponta, ~1 s, saída no terminal
-python -m unittest discover -s tests -v     # 79 testes
+python -m unittest discover -s tests -v     # 85 testes
+python -m anomalia.robustez                 # repete a medição em 100 seeds
 python -m anomalia.dados                    # regrava dados/ a partir da seed
 ```
 
@@ -75,18 +76,26 @@ A base é fictícia e determinística: 548 dias (01/06/2025 a 30/11/2026), seed 
 com sazonalidade semanal, pico do dia 5, 20 feriados nacionais, 3 eventos declarados e
 5 anomalias plantadas — 2 sustentadas, 3 picos, uma delas em pleno feriado.
 
-## Números do demo
+## Números
 
-| detector | alertas em 18 meses | precisão | cobertura |
-|---|---|---|---|
-| média móvel 28 dias ±15% | 180 (68 em domingo) | 5,6% | 100% |
-| por equivalentes, completo | 8 | 62,5% | 100% |
-| sem fator do dia do mês | 20 | 25,0% | 100% |
-| sem regime de feriado | 27 | 18,5% | 100% |
-| sem supressão de evento | 10 | 50,0% | 100% |
+Com 5 anomalias plantadas, um alerta a mais ou a menos muda a precisão em vários pontos.
+Por isso a medição que vale é a repetida: a mesma base com o ruído diário de 100 seeds
+diferentes (`python -m anomalia.robustez`).
+
+| detector | alertas (mediana) | precisão (mediana) | menor a maior | cobertura de 100% |
+|---|---|---|---|---|
+| média móvel 28 dias ±15% | 175 | 5,7% | 5,2% a 6,2% | 100 de 100 |
+| **por equivalentes, completo** | **10** | **50,0%** | 27,8% a 83,3% | 99 de 100 |
+| sem fator do dia do mês | 20 | 25,0% | 20,8% a 41,7% | 99 de 100 |
+| sem regime de feriado | 27 | 18,5% | 14,7% a 24,0% | 100 de 100 |
+| sem supressão de evento | 13 | 38,5% | 27,8% a 55,6% | 100 de 100 |
 
 A tabela de ablação é o argumento inteiro do projeto: cada regra é responsável por uma
 fatia da precisão, e dá para dizer qual, em número.
+
+**Correção (dezembro de 2026):** a primeira versão deste README citava 62,5% de precisão. O
+número está certo para a seed do demo (8 alertas, 5 reais), mas essa seed é favorável: em
+100, só 9 passam disso. A observação veio de um leitor, em um comentário no LinkedIn.
 
 ## Decisões de projeto
 
@@ -100,7 +109,7 @@ fatia da precisão, e dá para dizer qual, em número.
   Custa O(n²) e é irrelevante nessa escala.
 - **O detector ingênuo ficou no código de propósito** (`anomalia.detector.ingenuo`). Sem
   uma régua ruim ao lado, "o detector é bom" é opinião.
-- **Precisão de 62,5%, não 100%.** Os 3 falsos positivos são picos reais e inofensivos
+- **Precisão de 50%, não 100%.** No demo, os 3 falsos positivos são picos reais e inofensivos
   (+16%, +19%, +24%). Dava para matá-los subindo o efeito mínimo até raspar o gabarito,
   mas isso seria ajustar o robô ao próprio teste.
 
@@ -113,6 +122,8 @@ fatia da precisão, e dá para dizer qual, em número.
 - A supressão é por período declarado à mão. Não descobre sozinho que houve uma campanha.
 - Não modela tendência de longo prazo: como os equivalentes são recentes (janela de 16), o
   crescimento entra sozinho, mas uma quebra de patamar leva ~4 meses para virar normal.
+- As 100 seeds variam só o ruído diário. As 5 anomalias, os feriados e os eventos são sempre
+  os mesmos, então a tabela não diz como o detector vai em outros tipos de anomalia.
 - O gabarito só existe porque a base é fictícia. Em produção, precisão se estima marcando
   alertas como úteis ou não — o placar continua valendo, os rótulos é que ficam caros.
 
